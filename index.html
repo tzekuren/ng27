@@ -11,10 +11,9 @@
             --panel-color: rgba(15, 23, 42, 0.8);
             --accent-ny: #00f2ff;
             --accent-red: #ff2e63;
-            --accent-gold: #ffd700;
             --border-color: rgba(0, 242, 255, 0.3);
             --text-color: #f1f5f9;
-            --tile-bg: rgba(15, 23, 42, 0.98);
+            --tile-bg: #0f172a;
         }
 
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -27,7 +26,7 @@
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
-            overflow: hidden;
+            overflow-x: hidden;
             background-image: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
         }
 
@@ -43,7 +42,6 @@
         .logo span { color: var(--accent-ny); }
         .level-info { color: var(--accent-ny); font-size: 1.4rem; text-transform: uppercase; letter-spacing: 2px; }
 
-        /* Игровое поле */
         .game-container {
             margin-top: 30px; position: relative; width: 1000px; height: 562px;
             background-size: cover; background-position: center;
@@ -54,17 +52,36 @@
         #puzzle-grid { display: grid; grid-template-columns: repeat(10, 1fr); grid-template-rows: repeat(6, 1fr); width: 100%; height: 100%; }
 
         .tile {
-            background: var(--tile-bg); border: 0.5px solid rgba(255, 255, 255, 0.05);
+            background: var(--tile-bg); border: 0.5px solid rgba(0, 242, 255, 0.15);
             display: flex; align-items: center; justify-content: center;
-            font-size: 0.9rem; color: rgba(0, 242, 255, 0.3); cursor: pointer;
-            transition: all 0.4s ease;
+            font-size: 0.9rem; color: rgba(0, 242, 255, 0.4); cursor: pointer;
+            transition: 0.2s; z-index: 2;
         }
 
-        .tile:hover { background: rgba(0, 242, 255, 0.1); color: var(--accent-ny); border-color: var(--accent-ny); z-index: 2; }
-        .tile.revealed { opacity: 0; pointer-events: none; transform: scale(1.2) rotate(5deg); }
+        .tile:hover { background: #1e293b; color: var(--accent-ny); border-color: var(--accent-ny); z-index: 3; }
+        .tile.revealed { opacity: 0; pointer-events: none; transform: scale(1.1); transition: 0.4s ease; }
 
-        /* Управление */
-        .controls { margin-top: 30px; display: flex; gap: 15px; z-index: 10; padding-bottom: 40px; }
+        /* НАЗВАНИЕ МУЛЬТФИЛЬМА */
+        #cartoon-title {
+            margin-top: 20px;
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--accent-ny);
+            text-shadow: 0 0 15px var(--accent-ny);
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            z-index: 10;
+        }
+
+        #cartoon-title.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .controls { margin-top: 20px; display: flex; gap: 15px; z-index: 10; padding-bottom: 40px; }
 
         button {
             background: var(--panel-color); border: 1px solid var(--border-color); color: var(--text-color);
@@ -76,30 +93,15 @@
         button.primary { border-color: var(--accent-ny); }
         button.danger { border-color: var(--accent-red); color: var(--accent-red); }
 
-        /* ЭКРАН ФИНАЛА */
         #win-screen {
             position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(2, 6, 23, 0.95);
             display: none; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 1000; backdrop-filter: blur(20px);
-            text-align: center;
+            z-index: 1000; backdrop-filter: blur(20px); text-align: center;
         }
 
-        .win-title {
-            font-size: 4rem; color: var(--accent-ny); text-shadow: 0 0 20px var(--accent-ny);
-            margin-bottom: 20px; animation: glitch 1s infinite;
-        }
-
-        .win-subtitle { font-size: 1.5rem; color: var(--text-color); margin-bottom: 40px; max-width: 700px; line-height: 1.6; }
-
-        @keyframes glitch {
-            0% { transform: translate(0); }
-            20% { transform: translate(-3px, 3px); }
-            40% { transform: translate(-3px, -3px); }
-            60% { transform: translate(3px, 3px); }
-            80% { transform: translate(3px, -3px); }
-            100% { transform: translate(0); }
-        }
+        .win-title { font-size: 4rem; color: var(--accent-ny); text-shadow: 0 0 20px var(--accent-ny); margin-bottom: 20px; }
+        .win-subtitle { font-size: 1.5rem; color: var(--text-color); margin-bottom: 40px; line-height: 1.6; }
 
         .status-bar { position: fixed; bottom: 0; width: 100%; background: rgba(2, 6, 23, 0.8); padding: 8px 25px; font-size: 11px; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; color: #64748b; z-index: 100; }
     </style>
@@ -108,11 +110,10 @@
 
     <canvas id="snow"></canvas>
 
-    <!-- Финальное окно -->
     <div id="win-screen">
         <div class="win-title">НИЧОСЕ</div>
-        <div class="win-subtitle">ВАУ, НУ ВЫ МАШИНЫ!<br>Поздравляем с прохождением всех уровней! Все мультфильмы отгаданы.</div>
-        <button class="primary" onclick="resetGame()" style="font-size: 1.2rem;">НАЧАТЬ ЗАНОВО</button>
+        <div class="win-subtitle">ВАУ, НУ ВЫ МАШИНЫ!<br>Все мультики отгаданы.</div>
+        <button class="primary" onclick="resetGame()">ЗАНОВО</button>
     </div>
 
     <header>
@@ -125,21 +126,43 @@
         <div id="puzzle-grid"></div>
     </div>
 
+    <!-- Блок для названия мультфильма -->
+    <div id="cartoon-title">МУЛЬТФИЛЬМ</div>
+
     <div class="controls">
         <button onclick="prevLevel()">← НАЗАД</button>
-        <button onclick="revealAll()">👁 ОТКРЫТЬ ВСЁ</button>
-        <button class="primary" onclick="nextLevel()" id="next-btn">СЛЕДУЮЩИЙ УРОВЕНЬ →</button>
+        <button onclick="revealAll()" class="primary">👁 ОТКРЫТЬ ВСЁ</button>
+        <button onclick="nextLevel()" id="next-btn">СЛЕДУЮЩИЙ →</button>
     </div>
 
     <div class="status-bar">
         <div>System Status: ПРАЗДНИЧНЫЙ РЕЖИМ АКТИВИРОВАН</div>
-        <div id="stats">Сетка: 10x6 | Элементов: 60</div>
-        <div>2027 Holiday Protocol by Ruslan & Nastya // ver 4.5.0</div>
+        <div id="stats">GRID 10x6 | 2027</div>
+        <div>Holiday Protocol by Ruslan & Nastya ver 5.0</div>
     </div>
 
     <script>
+        // === ВПИШИ СЮДА НАЗВАНИЯ МУЛЬТФИЛЬМОВ ===
+        const CARTOON_NAMES = [
+            "Гринч",           // для lvl1
+            "Холодное сердце",     // для lvl2
+            "Кошмар перед Рождеством",     // для lvl3
+            "Зима в Простоквашино",// для lvl4
+            "12 месяцев", // для lvl5
+            "Щелкунчик",// для lvl6
+            "Ну, погоди!",        // для lvl7
+            "Анастасия",     // для lvl8
+            "Снежная королева",       // для lvl9
+            "Умка",  // для lvl10
+            "Рождественские истории",          // для lvl11
+            "Гарфилд",         // для lvl12
+            "Красавица и Чудовище",          // для lvl13
+            "Рождественский Мадагаскар",       // для lvl14
+            "Маша и Медведь"         // для lvl15
+        ];
+
         const TOTAL_TILES = 60;
-        const MAX_LEVEL = 15; // Твое количество картинок
+        const MAX_LEVEL = 15;
         let currentLevel = parseInt(localStorage.getItem('ny_puzzle_lvl')) || 1;
         let revealedTiles = JSON.parse(localStorage.getItem('ny_puzzle_revealed')) || [];
 
@@ -147,15 +170,16 @@
         const container = document.getElementById('main-container');
         const levelDisplay = document.getElementById('level-display');
         const winScreen = document.getElementById('win-screen');
+        const titleElement = document.getElementById('cartoon-title');
 
         function initGame() {
-            // Если каким-то образом уровень стал больше макс, показываем финал
             if (currentLevel > MAX_LEVEL) {
                 showWinScreen();
                 return;
             }
 
             winScreen.style.display = 'none';
+            titleElement.classList.remove('visible'); // Прячем название при старте
             container.style.backgroundImage = `url('lvl${currentLevel}.jpg')`;
             levelDisplay.innerText = `УРОВЕНЬ: ${currentLevel} / ${MAX_LEVEL}`;
             
@@ -184,6 +208,11 @@
         }
 
         function revealAll() {
+            // Показываем название мультфильма
+            titleElement.innerText = CARTOON_NAMES[currentLevel - 1];
+            titleElement.classList.add('visible');
+
+            // Открываем все пазлы
             const tiles = Array.from(document.querySelectorAll('.tile'));
             tiles.sort(() => Math.random() - 0.5);
             tiles.forEach((tile, i) => {
@@ -192,7 +221,7 @@
                     const idx = parseInt(tile.dataset.index);
                     if (!revealedTiles.includes(idx)) revealedTiles.push(idx);
                     if (i === tiles.length - 1) saveState();
-                }, i * 25);
+                }, i * 20);
             });
         }
 
@@ -218,16 +247,14 @@
             }
         }
 
-        function showWinScreen() {
-            winScreen.style.display = 'flex';
-        }
+        function showWinScreen() { winScreen.style.display = 'flex'; }
 
         function animateTransition() {
             container.style.transition = '0s';
             container.style.transform = 'scale(0.95)';
             container.style.opacity = '0';
             setTimeout(() => {
-                container.style.transition = '0.6s cubic-bezier(0.23, 1, 0.32, 1)';
+                container.style.transition = '0.6s ease';
                 container.style.transform = 'scale(1)';
                 container.style.opacity = '1';
             }, 50);
@@ -245,7 +272,7 @@
             localStorage.setItem('ny_puzzle_revealed', JSON.stringify(revealedTiles));
         }
 
-        // --- Снег (Canvas) ---
+        // Снег
         const canvas = document.getElementById('snow');
         const ctx = canvas.getContext('2d');
         let width, height, snowflakes;
@@ -253,7 +280,7 @@
         function initSnow() {
             width = window.innerWidth; height = window.innerHeight;
             canvas.width = width; canvas.height = height;
-            snowflakes = Array.from({ length: 100 }, () => ({
+            snowflakes = Array.from({ length: 80 }, () => ({
                 x: Math.random() * width, y: Math.random() * height,
                 r: Math.random() * 3 + 1, v: Math.random() * 2 + 0.5
             }));
@@ -261,7 +288,7 @@
 
         function drawSnow() {
             ctx.clearRect(0, 0, width, height);
-            ctx.fillStyle = "rgba(255, 255, 255, 0.5)";
+            ctx.fillStyle = "rgba(255, 255, 255, 0.4)";
             ctx.beginPath();
             snowflakes.forEach(f => {
                 ctx.moveTo(f.x, f.y);
@@ -274,8 +301,7 @@
         }
 
         window.addEventListener('resize', initSnow);
-        initSnow();
-        drawSnow();
+        initSnow(); drawSnow();
         initGame();
     </script>
 </body>
